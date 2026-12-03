@@ -45,6 +45,7 @@
   "mcp": {
     "servers": {
       "parallel": {
+        "codemode": false,
         "type": "remote",
         "url": "https://mcp.parallel.ai/mcp"
       },
