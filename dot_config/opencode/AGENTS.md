@@ -10,6 +10,8 @@ Before changes, state the result, assumptions, and verification. Prefer simpler 
 
 Read current documentation and relevant code before design decisions.
 
+Use the `parallel` MCP server for web research and web fetching.
+
 Preserve unrelated changes. I often have multiple changes being built on the same branch simultaneously.
 
 Ask before committing, publishing, merging, or deleting resources. Suggestions grant no execution permission. Stage only approved changes, never with `git add -A` or `git commit -a`.

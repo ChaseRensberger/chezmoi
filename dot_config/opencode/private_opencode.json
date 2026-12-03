@@ -3,7 +3,7 @@
   "references": {
     "opencode": {
       "repository": "anomalyco/opencode",
-      "branch": "v2",
+      "branch": "dev",
       "description": "OpenCode V2 is an open source AI coding agent with a terminal UI, desktop app, built-in build and plan agents, and configurable agent workflows."
     },
     "pi": {
@@ -16,16 +16,6 @@
       "branch": "main",
       "description": "Shelley is a mobile-friendly, web-based, multi-conversation, multi-modal, multi-model, single-user coding agent for exe.dev, with a Go backend, SQLite storage, and React/TypeScript UI."
     },
-    "opentui": {
-      "repository": "anomalyco/opentui",
-      "branch": "main",
-      "description": "OpenTUI is a terminal UI framework with core, React, and Solid APIs for building rich interactive command-line interfaces."
-    },
-    "t3code": {
-      "repository": "pingdotgg/t3code",
-      "branch": "main",
-      "description": "T3 Code is an open source control plane for orchestrating coding agents across desktop, web, and mobile clients."
-    }
   },
   "agents": {
     "assist": {
@@ -53,6 +43,23 @@
     }
   },
   "mcp": {
-    "servers": {}
+    "servers": {
+      "parallel": {
+        "type": "remote",
+        "url": "https://mcp.parallel.ai/mcp"
+      },
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/chase/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/chase",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
+    }
   }
 }
