@@ -93,7 +93,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 	if vim.v.shell_error ~= 0 then
 		vim.api.nvim_echo({
 			{ "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-			{ out, "WarningMsg" },
+			{ out,                            "WarningMsg" },
 			{ "\nPress any key to exit..." },
 		}, true, {})
 		vim.fn.getchar()
@@ -107,23 +107,23 @@ vim.opt.rtp:prepend(lazypath)
 -- =============================================================================
 
 local themes = {
-	{ "idr4n/andromeda.nvim", name = "andromeda" },
-	{ "Shatur/neovim-ayu", name = "ayu" },
-	{ "catppuccin/nvim", name = "catppuccin" },
+	{ "idr4n/andromeda.nvim",           name = "andromeda" },
+	{ "Shatur/neovim-ayu",              name = "ayu" },
+	{ "catppuccin/nvim",                name = "catppuccin" },
 	{ "chaserensberger/christmas.nvim", name = "christmas" },
-	{ "Mofiqul/dracula.nvim", name = "dracula" },
-	{ "sainnhe/everforest", name = "everforest" },
-	{ "ellisonleao/gruvbox.nvim", name = "gruvbox" },
-	{ "rebelot/kanagawa.nvim", name = "kanagawa" },
-	{ "oxfist/night-owl.nvim", name = "night-owl", label = "nightowl" },
-	{ "shaunsingh/nord.nvim", name = "nord" },
-	{ "navarasu/onedark.nvim", name = "onedark", label = "one-dark" },
-	{ "drewtempelmeyer/palenight.vim", name = "palenight" },
+	{ "Mofiqul/dracula.nvim",           name = "dracula" },
+	{ "sainnhe/everforest",             name = "everforest" },
+	{ "ellisonleao/gruvbox.nvim",       name = "gruvbox" },
+	{ "rebelot/kanagawa.nvim",          name = "kanagawa" },
+	{ "oxfist/night-owl.nvim",          name = "night-owl", label = "nightowl" },
+	{ "shaunsingh/nord.nvim",           name = "nord" },
+	{ "navarasu/onedark.nvim",          name = "onedark",   label = "one-dark" },
+	{ "drewtempelmeyer/palenight.vim",  name = "palenight" },
 	{ name = "rensberger" },
-	{ "rose-pine/neovim", name = "rosepine", colorscheme = "rose-pine" },
-	{ "folke/tokyonight.nvim", name = "tokyonight" },
-	{ "datsfilipe/vesper.nvim", name = "vesper" },
-	{ "phha/zenburn.nvim", name = "zenburn" },
+	{ "rose-pine/neovim",               name = "rosepine",  colorscheme = "rose-pine" },
+	{ "folke/tokyonight.nvim",          name = "tokyonight" },
+	{ "datsfilipe/vesper.nvim",         name = "vesper" },
+	{ "phha/zenburn.nvim",              name = "zenburn" },
 }
 
 local colorscheme_specs = {}
@@ -165,6 +165,17 @@ require("lazy").setup({
 			dependencies = { "nvim-treesitter/nvim-treesitter" },
 		},
 		-- Navigation
+		{
+			"stevearc/oil.nvim",
+			lazy = false,
+			dependencies = { "nvim-tree/nvim-web-devicons" },
+			opts = {
+				default_file_explorer = false,
+				view_options = {
+					show_hidden = true,
+				},
+			},
+		},
 		{
 			"nvim-telescope/telescope.nvim",
 			dependencies = { "nvim-lua/plenary.nvim" },
@@ -271,7 +282,7 @@ require("lazy").setup({
 			end,
 		},
 		-- LSP
-		{ "mason-org/mason.nvim", opts = {} },
+		{ "mason-org/mason.nvim",   opts = {} },
 		{
 			"mason-org/mason-lspconfig.nvim",
 			dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig", "hrsh7th/cmp-nvim-lsp" },
