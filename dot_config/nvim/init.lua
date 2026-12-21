@@ -305,7 +305,7 @@ require("lazy").setup({
 					capabilities = capabilities,
 					init_options = { settings = { logLevel = "info" } },
 				}
-				local servers_with_defaults = { "rust_analyzer", "ts_ls", "gopls", "html", "cssls", "clangd", "ty" }
+				local servers_with_defaults = { "rust_analyzer", "tsgo", "gopls", "html", "cssls", "clangd", "ty" }
 				for _, server in ipairs(servers_with_defaults) do
 					vim.lsp.config[server] = { capabilities = capabilities }
 				end
@@ -325,7 +325,7 @@ require("lazy").setup({
 				require("mason-lspconfig").setup({
 					ensure_installed = {
 						"lua_ls",
-						"ts_ls",
+						"tsgo",
 						"gopls",
 						"html",
 						"cssls",
