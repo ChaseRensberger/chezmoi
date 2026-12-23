@@ -1,3 +1,16 @@
-my personal config files managed with [chezmoi](https://www.chezmoi.io/).
+# Dotfiles
 
-this was inspired by [Migrating from GNU stow to chezmoi](https://rednafi.com/misc/chezmoi/)
+`~/.config/chezmoi/chezmoi.toml`
+
+```toml
+[data]
+work = false
+```
+
+```sh
+chezmoi init ChaseRensberger/chezmoi
+chezmoi diff
+chezmoi apply
+```
+
+Inspired by [Migrating from GNU Stow to chezmoi](https://rednafi.com/misc/chezmoi/).

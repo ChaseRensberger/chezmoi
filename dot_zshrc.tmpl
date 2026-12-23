@@ -24,6 +24,28 @@ if [[ -x /usr/bin/node && -f /usr/bin/ob && -r /usr/bin/ob ]]; then
         /usr/bin/node /usr/bin/ob "$@"
     }
 fi
+{{ if and (hasKey . "work") (kindIs "bool" .work) (not .work) }}
+t7() {
+    local device=/dev/disk/by-uuid/58D5-6AB1 disk
+    case "$1" in
+        mount|unmount)
+            udisksctl "$1" -b "$device"
+            ;;
+        eject)
+            disk=$(lsblk -ndo PKNAME "$device") || return 1
+            [[ -n $disk ]] || return 1
+            if findmnt -rn -S "$device" >/dev/null; then
+                udisksctl unmount -b "$device" || return 1
+            fi
+            udisksctl power-off -b "/dev/$disk"
+            ;;
+        *)
+            print -u2 'Usage: t7 mount|unmount|eject'
+            return 2
+            ;;
+    esac
+}
+{{ end }}
 {{ end }}
 
 [ -f ~/.secrets ] && source ~/.secrets
