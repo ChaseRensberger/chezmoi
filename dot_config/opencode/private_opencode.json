@@ -47,7 +47,11 @@
       "parallel": {
         "codemode": false,
         "type": "remote",
-        "url": "https://mcp.parallel.ai/mcp"
+        "url": "https://mcp.parallel.ai/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:PARALLEL_API_KEY}"
+        }
       },
       "browse": {
         "type": "local",
