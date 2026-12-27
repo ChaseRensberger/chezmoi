@@ -1,6 +1,6 @@
 # Deployment, security, and troubleshooting
 
-Documentation snapshot: **2026-10-15**. No live account or guest testing performed.
+Baseline: **2026-10-15**. Selected topics refreshed **2026-12-26**. No live account or guest testing performed.
 Commands are templates to adapt after confirming authorization and inspecting the target.
 
 ## A persistent private app
@@ -106,26 +106,48 @@ Check [plan](https://exe.dev/docs/billing/overview.md),
 [pools](https://exe.dev/docs/pools.md), and [standalone](https://exe.dev/docs/standalone-vms.md)
 when making cost decisions; do not embed a permanent price sheet in a deployment plan.
 An empty pool still bills. Resizing a VM does not resize the pool and vice versa.
-Personal standalone capacity is extra even if its subscribed pool is idle. Stopped standalone
-retains disk/count. Detach is irreversible and leaves original pool capacity charges unchanged.
+Personal standalone capacity costs extra even if the subscribed pool is idle. A paused
+standalone VM retains its disk and counts toward limits. Default `pool detach` converts
+irreversibly to standalone. During [migration](https://exe.dev/docs/migrating-to-pools.md),
+teams with VMs outside pools can still use `--poolless` to avoid that conversion.
+Either operation leaves the original pool charges unchanged.
 Storage usage billing is not the same as allocated block-device capacity.
 
 Before cloning, identify databases, `.env`, private keys, tokens, production endpoints, cron,
 workers, webhooks, and outbound effects. Establish app-consistent backup/quiescence as needed.
 Prefer a clean image plus sanitized data when starting copied jobs could affect production.
-After copying, inspect actual grants, domains, integration attachments, credentials, and jobs;
-their inheritance/exclusion semantics are not established by this research. Do not assume a
-clone is scrubbed, isolated from outbound production services, or safe to expose.
+Check [egress](https://exe.dev/docs/internet-access.md) before copying. A clone inherits the
+source policy by default. Even `--egress=integrations` can allow production access through
+attached services. Review automatic and tag attachments before boot. After copying, verify
+grants, domains, integrations, credentials, and jobs before exposing the clone.
 
 Regional disk streaming is asynchronous durability, not a user-restorable backup history.
 Maintain independently stored DB-aware backups, configuration, and recovery instructions;
 test restores into an isolated target. Git covers committed code, not all live state/secrets.
-No documented snapshot/undelete/PITR command or contractual backup retention was established.
-Do not invent one or promise that cloning produces a transactionally consistent database.
 
 Sources: [architecture](https://exe.dev/docs/architecture.md),
 [clone explorer](https://exe.dev/api/step/copy-vm),
 [disk usage](https://exe.dev/docs/faq/disk-usage.md).
+
+## Back up and restore a VM disk
+
+1. Confirm permission to export the disk, including secrets, to the chosen bucket and prefix.
+   Check storage costs and access. Use AWS workload identity or an S3 integration as described
+   in [VM backups](https://exe.dev/docs/vm-backups.md).
+2. Prepare databases for recovery. The backup syncs the filesystem and snapshots the disk.
+   `--freeze` briefly pauses writes. Applications may still need their own backup procedures.
+3. Run `ssh exe.dev backup new --bucket=example-bucket --integration=backups my-vm`.
+   Set `BACKUP_ID` to the returned ID. Follow the job with `ssh exe.dev backup watch "$BACKUP_ID"`.
+4. Before a restore, confirm the cost of a new VM and contain any jobs that might start at boot.
+   Run `ssh exe.dev backup restore "$BACKUP_ID" my-vm-restored`.
+   Follow the restore with `ssh exe.dev backup watch my-vm-restored`.
+5. Verify recovered data and application health before routing traffic. For offline recovery,
+   follow the guide to extract the ext4 image with `desync`.
+
+Incremental backups share chunks. Age-based bucket expiry can break recent backups.
+Use `backup vacuum` only with explicit retention approval. Review `--dry-run` first.
+Even a dry run causes backups and restores at that location to fail while it runs.
+`--keep-days` requires at least seven days. Vacuum preserves each VM's newest backup.
 
 ## Shelley service and socket activation
 
@@ -178,6 +200,27 @@ attached services. Prefer narrow VM attachments and minimal upstream permissions
 prevent reading stored credentials, not using them for harmful authorized-capability actions.
 Respect an existing user-preferred environment/file-based credential workflow.
 
+Check [attachments](https://exe.dev/docs/integrations-attach.md) for `vm:`, `tag:`, and
+`auto:all` access. A tag change can grant access. For sensitive integrations, consider
+[step-up approval](https://exe.dev/docs/integrations-step-up.md) with `--step-up` or
+`--step-up-require-passkey`. Send the approval link only to the intended human.
+Use the returned wait command and explain why the VM needs access. Changing either flag
+revokes approvals. Existing connections and issued credentials can outlive approval.
+
+Choose an integration for the task:
+
+- [Hosted Git](https://exe.dev/docs/git.md): use `git@git.exe.dev:myrepo` from the workstation.
+  With a Git integration attached, clone `https://git.int.exe.xyz/myrepo.git` inside the VM.
+- [Private images](https://exe.dev/docs/private-image.md): the host pulls the boot image.
+  Use a configured `ghcr`, `quay`, or `gar` integration hostname, for example
+  `new --image=ghcr.int.exe.xyz/OWNER/IMAGE:TAG`. In-guest pulls require a VM attachment.
+- [VM-to-VM HTTPS](https://exe.dev/docs/integrations-vm-to-vm.md): attach an HTTP proxy
+  with `--peer` to the calling VM. The edge supplies the target credential.
+  `X-Exedev-Source-Vm` identifies the source VM. Anyone running code there can act as that VM.
+- [execonnect](https://exe.dev/docs/integrations-external-connections.md): a connector on
+  the private network opens an outbound tunnel. Publish only approved HTTP endpoints
+  and attach the corresponding HTTP proxy to the intended VMs.
+
 Current managed LLM integrations commonly use `https://llm.int.exe.xyz`; discover attachments
 instead of assuming every guest has it. The metadata gateway at
 `http://169.254.169.254/gateway/llm/<provider>` is deprecated and unavailable to accounts
@@ -199,7 +242,8 @@ Sources: [LLM migration](https://exe.dev/docs/shelley/llm-gateway.md),
 |---|---|---|
 | Local app unreachable | Guest listener, process, service status, journal, local curl | Public sharing or DNS changes |
 | Local works, HTTPS fails | Selected port, visibility, owner login, response status | Assuming 8080 is auto-selected |
-| Login redirect | Expected private access and requesting identity | Calling it a server crash |
+| Login redirect or `401` | Check [VM credentials](https://exe.dev/docs/https-tokens-for-vms.md). Browsers requesting HTML redirect. API clients and WebSocket upgrades get `401`. | Making the VM public |
+| Outbound request fails | Check egress, attachments, and pending approvals | Opening internet access automatically |
 | Framework host/origin error | Narrow allowlist, hostname/port, installed version | Disable-all origin protection |
 | Custom hostname 421 | DNS target, `domain ls`, registration, Cloudflare mode | Public exposure or guest certbot |
 | Web collaborator cannot use Shelley | Web versus Root boundary, intended task | Automatic Root escalation |

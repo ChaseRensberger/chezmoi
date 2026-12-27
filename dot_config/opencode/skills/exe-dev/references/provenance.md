@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-Research checked **2026-10-15**. This skill is independently authored from three public-source
+Original research checked **2026-10-15**. This skill is independently authored from three public-source
 research notes (platform, deployment, ecosystem), plus a direct reread of the official upstream
 skill during synthesis. No account SSH, VM requests, credential creation, registration, billing,
 or infrastructure mutations were performed. Public source checks are not live command tests.
@@ -10,6 +10,24 @@ Source `main` branches and hosted docs can change after this date.
 
 Local synthesis inputs: `/home/chase/research_notes/Exe dev usage skill/{platform,deployment,ecosystem}.md`.
 The installed skill is self-contained; those notes are provenance, not runtime dependencies.
+
+## Targeted refresh: 2026-12-26
+
+Compared the [docs index](https://exe.dev/docs.md), [blog](https://blog.exe.dev/), and
+[upstream skill](https://github.com/boldsoftware/exe.dev/blob/main/skill/SKILL.md)
+with the installed guidance. The following public guides informed the changes.
+No account, guest, or billing actions were performed. Other topics retain the October baseline.
+
+- Recovery and lifecycle: [backups](https://exe.dev/docs/vm-backups.md),
+  [egress](https://exe.dev/docs/internet-access.md), [names](https://exe.dev/docs/faq/vm-name-reuse.md),
+  [standalone](https://exe.dev/docs/standalone-vms.md), [pools](https://exe.dev/docs/pools.md).
+- Access: [sharing](https://exe.dev/docs/sharing.md), [proxy](https://exe.dev/docs/proxy.md),
+  [VM tokens](https://exe.dev/docs/https-tokens-for-vms.md), [SSH keys](https://exe.dev/docs/vm-scoped-ssh-keys.md),
+  [HTTPS API](https://exe.dev/docs/https-api.md), [guest execution](https://exe.dev/docs/https-api-run-on-vm.md).
+- Integrations: [attachments](https://exe.dev/docs/integrations-attach.md),
+  [approval](https://exe.dev/docs/integrations-step-up.md), [Git](https://exe.dev/docs/git.md),
+  [registries](https://exe.dev/docs/private-image.md), [peers](https://exe.dev/docs/integrations-vm-to-vm.md),
+  [execonnect](https://exe.dev/docs/integrations-external-connections.md).
 
 ## Authority and refresh rules
 
@@ -64,8 +82,10 @@ was also fetched directly during synthesis that day. No exact commit pin was cap
   since 2026-08-03 00:00 UTC. Discover current integration endpoints instead.
 - **Pricing/capacity:** some pages mix GB/GiB or headline maxima with size-dependent limits.
   Do not normalize away the discrepancy or infer separate Personal VM allowances.
-- **Backups and cloning:** regional replication and disk copy do not establish historical restore,
-  undelete, DB consistency, or clone exclusion rules. These remain unverified.
+- **Backups and cloning:** `backup restore` uses a saved S3 backup. Regional replication
+  and `cp` alone establish no undelete or database consistency guarantee.
+- **HTTPS responses:** the guest execution guide documents streaming output and exit status
+  for `ssh` through `/exec`. Use that guide for this exception to general JSON guidance.
 
 ## Existing-skill audit and reuse decisions
 

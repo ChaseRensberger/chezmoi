@@ -16,7 +16,7 @@ Managed TLS does not imply managed app deployment, app authorization, or backups
 ## Choose the reference before acting
 
 - For exact syntax, transports, registration, lifecycle, sharing, and tokens, read [commands](references/commands.md).
-- For app setup, domains, identity trust, backups, Shelley, and debugging, read [operations](references/operations.md).
+- For app setup, domains, identity, integration approvals, S3 backups, restores, Shelley, and debugging, read [operations](references/operations.md).
 - For sources, conflicting advice, community skills, and freshness rules, read [research provenance](references/provenance.md).
 - Start new feature research at <https://exe.dev/docs.md>; follow the relevant current page.
 - Read task-specific references, not the entire manual by default.
@@ -75,7 +75,7 @@ Errors can be plain text even when JSON was requested.
 Before an unfamiliar mutation, obtain live `help <command>` when account access is authorized.
 Do not execute a mutation as a way to discover its flags.
 If no account access is authorized, use current official docs and label remaining uncertainty.
-Never invent `stop`, `start`, `backup`, `snapshot`, restore, or force flags.
+Check live help for lifecycle and backup flags. Never infer a force option.
 
 An unexpected registration prompt often means the wrong SSH key was offered first.
 Check selected identity before concluding the user needs a new account.
@@ -125,7 +125,8 @@ Do not disable origin checks globally as the first fix.
 
 ## 6. Match sharing to the intended audience
 
-Private HTTPS is the default; a login redirect can be correct behavior.
+Private HTTPS is the default. Without credentials, browsers redirect to login.
+API clients and WebSocket upgrades normally receive `401`.
 Inspect `share show <vm>` rather than assuming defaults still apply.
 **Web** grants access to the selected app, not SSH, Shelley, or administrative ports.
 **Root** grants guest-wide power, including SSH, Terminal, Shelley, and access to guest secrets.
@@ -158,7 +159,9 @@ Integration storage hides the stored secret, but the attached VM can exercise it
 Root collaborators can still read ordinary guest `.env` files, keys, and configuration.
 Use documented stdin credential input or an existing secret manager; never put secrets in URLs.
 Discover attached integrations before asking the human for another credential.
-Keep private-registry boot authentication separate: it happens before guest integrations exist.
+Check direct, tag, and automatic attachments. For sensitive access, consider time-limited
+step-up approval. If prompted, wait for the human to approve access.
+For private boot images, prefer a supported registry integration hostname.
 
 ## 8. Register custom domains, not just DNS
 
@@ -177,17 +180,22 @@ Inspect current plan, placement, and usage instead of quoting cached prices as a
 An empty pool still bills; deleting member VMs alone does not remove pool capacity charges.
 VM resize and pool resize are different: neither automatically resizes the other.
 Standalone/sandbox VMs reserve separately metered capacity; Personal pays on top of subscription.
-Stopped standalone VMs retain disk and count toward limits; discover supported control syntax.
-Pool detach is irreversible to standalone and does not reduce the original pool's capacity bill.
+On standalone VMs, `pause` stops compute charges but retains disk and VM count.
+`resume` restarts billing. Default `pool detach` converts irreversibly to standalone
+and leaves the original pool bill unchanged. Check migration exceptions first.
 Never resize, create a pool, detach, buy credits, or delete resources solely to “optimize” costs.
 
+Before `new` or `cp`, review outbound access. Consider `--egress=integrations` for
+agent sandboxes. Copies inherit the source policy unless overridden. Attached services
+remain reachable, so check what jobs can do before the VM boots.
 Treat `cp` as a full-disk clone, not sanitized test data or a proven backup.
 Review copied secrets, databases, scheduled jobs, integrations, sharing, and domains.
 Do not assume an undocumented exclusion list or application-consistent database snapshot.
 For risky clones, plan quiescing/backup and containment before creation, then inspect before use.
 Disk resize is growth to a new total, not an increment; shrinking is not documented.
 Before deletion or migration, establish independent, application-consistent backups and a restore plan.
-Regional streaming replicas are durability infrastructure, not documented historical/undelete backups.
+Use [VM backups](https://exe.dev/docs/vm-backups.md) for incremental disk backups to
+your own S3 bucket. Verify recovery separately. Regional replication alone provides no restore plan.
 
 ## 10. Treat Shelley as a privileged administrative agent
 

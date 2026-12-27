@@ -1,6 +1,6 @@
 # Command and transport reference
 
-Checked against public official documentation on **2026-10-15**. Examples are templates,
+Baseline: **2026-10-15**. Selected topics refreshed **2026-12-26**. Examples are templates,
 not authorization. Replace `my-vm`, domains, paths, and recipients with confirmed values.
 Refresh current docs/live help before consequential operations. No account commands were
 executed to build this skill. See [provenance](provenance.md) for limitations.
@@ -18,6 +18,8 @@ ssh exe.dev ls -l --json
 ssh exe.dev stat my-vm --range=24h --json
 ssh exe.dev share show my-vm
 ssh exe.dev domain ls my-vm
+ssh exe.dev egress my-vm
+ssh exe.dev backup list
 ssh exe.dev pool list
 ssh exe.dev billing plan
 ssh exe.dev billing usage
@@ -56,6 +58,10 @@ inspect keys, not create a second account. Verify host keys using current offici
 `StrictHostKeyChecking=accept-new` accepts unknown keys on first use but still is TOFU;
 do not replace it with `no` or discard known_hosts. Investigate changed-key warnings.
 No blanket agent forwarding or third-party SSH helper installation is required.
+
+For automation that needs shell access, consider a [VM-scoped SSH key](https://exe.dev/docs/vm-scoped-ssh-keys.md).
+After approval, `ssh exe.dev ssh-key add --vm=my-vm < key.pub` registers a public key.
+Repeat `--vm` only for approved targets. The key can also sign HTTPS tokens for those VMs.
 
 Sources: [key selection](https://exe.dev/docs/faq/ssh-key.md),
 [surprise registration](https://exe.dev/docs/faq/heisen-connect.md),
@@ -103,8 +109,22 @@ Pool changes use **`--cpus` plural**, e.g. `pool new build --cpus=8 --region=lax
 `pool resize build --cpus=16`; VM flags use **`--cpu` singular**.
 Read current [pools](https://exe.dev/docs/pools.md) and
 [standalone](https://exe.dev/docs/standalone-vms.md) before any such mutation.
-Do not infer supported stop/start syntax from prose about stopped VMs.
-After rename refresh JSON destinations, URLs, and dependent configuration; redirects are unverified.
+For standalone VMs, `pause my-vm` interrupts service and stops compute billing.
+`resume my-vm` restarts both. Confirm downtime and cost before acting.
+After `rename` or `rm`, the owner alone can reuse the old name for
+[24 hours](https://exe.dev/docs/faq/vm-name-reuse.md). After that anyone can claim it.
+Update DNS, URLs, and dependent configuration. Refresh `ssh_dest` after a rename.
+
+### Outbound access
+
+[Egress](https://exe.dev/docs/internet-access.md) defaults to `all` for new VMs.
+`cp` inherits the source policy. To restrict access from first boot, use
+`new --egress=integrations` or `cp my-vm my-vm-copy --egress=integrations`.
+For an existing VM, `egress my-vm integrations` blocks public internet access
+while allowing metadata and attached integrations. Check package and build dependencies.
+`egress my-vm all` opens outbound internet access and requires approval.
+
+### First boot
 
 First-boot setup, only after reviewing the script:
 
@@ -159,16 +179,26 @@ Read [domains](https://exe.dev/docs/cnames.md) for current apex and Cloudflare r
 
 Management HTTPS is `POST https://exe.dev/exec`, with `Authorization: Bearer <account-token>`.
 The body is **plain management command text**, such as `ls`, not a JSON `args` wrapper.
-Responses are always JSON. Current documented limits are 30 seconds and 64 KB; there is no
-stdin/PTY, so this is unsuitable for registration or piped credential setup.
+Management commands use JSON output. Requests have a 64 KB body limit and no stdin or PTY.
+Most commands time out after 30 seconds. `new` gets 9 minutes and `cp` gets 5 minutes
+30 seconds. After a timeout, check the result before retrying.
+
+For [guest commands over HTTPS](https://exe.dev/docs/https-api-run-on-vm.md), send
+`ssh my-vm id` as the body. Restrict the management token's `cmds` to `["ssh my-vm"]`.
+This grants shell access. The command has no fixed timeout and stops on disconnect.
+Check the `X-Exe-Exit` trailer for the exit code. The body combines stdout and stderr.
+If the client cannot read trailers, request `Accept: application/x-ndjson`.
+Skip blank lines, decode base64 stdout and stderr, and require a final `exit_code`.
+Treat `error` or a missing final record as incomplete execution.
+
 Never embed real tokens in examples or shell history; use existing protected tooling.
-Default management-token permissions are limited; permission denial is not a reason to grant all.
+Default permissions include `new`, `pause`, and `resume`. Explicitly limit commands and expiry.
 
 Documented token-creation forms (credential mutations, shown for review only):
 
 ```sh
-ssh exe.dev ssh-key generate-api-key --exp=30d
-ssh exe.dev ssh-key generate-api-key --vm=my-vm --label=deploy
+ssh exe.dev ssh-key generate-api-key --cmds=ls --exp=1h
+ssh exe.dev ssh-key generate-api-key --vm=my-vm --label=deploy --exp=1h
 ```
 
 Discover current expiry/permission options and choose minimum scope/lifetime before generating.
