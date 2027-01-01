@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "assist": {
+      "mode": "primary",
+      "system": "{file:./prompts/assist.txt}"
+    }
+  },
+  "mcp": {
+    "servers": {
+      {{- if and (hasKey . "work") (kindIs "bool" .work) .work }}
+      "atlassian": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v2/mcp"
+      },
+      {{- end }}
+      "parallel": {
+        "codemode": false,
+        "type": "remote",
+        "url": "https://mcp.parallel.ai/mcp?login"
+      },
+      "browse": {
+        "type": "local",
+        "command": ["/home/chase/.local/bin/browse", "mcp"],
+        "cwd": "/home/chase",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
+    }
+  }
+}
